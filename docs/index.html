@@ -1,0 +1,560 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Play Lab · Two casual game prototypes</title>
+<style>
+*{box-sizing:border-box}
+:root{font:16px/1.5 system-ui,sans-serif;color:#eef8ec;background:#101b19}
+body{margin:0;min-height:100vh;--ink:#eef8ec;--muted:#bad0c6;--panel:#172c27;--line:#35564a;--tile:#25463c;--accent:#b8f078;--base:#0f211b;--glow:#315644;background:radial-gradient(ellipse at 63% 0%,var(--glow),var(--base) 66%);color:var(--ink)}
+body[data-game="market"]{--muted:#ead2e7;--panel:#38263d;--line:#67516a;--tile:#493751;--accent:#ffd48d;--base:#211826;--glow:#633957}
+button,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+button:disabled{opacity:.42;cursor:default}
+.wrap{width:min(1020px,100% - 32px);margin:auto;padding:28px 0 42px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:24px}
+.brand{font-weight:850;font-size:1.04rem;letter-spacing:-.02em}
+.brand i{font-style:normal;color:var(--accent);margin-right:7px}
+nav,.levels,.controls{display:flex;gap:8px;flex-wrap:wrap}
+.pill,.quiet,.action{border:1px solid var(--line);border-radius:11px;background:var(--panel);padding:8px 13px;font-weight:650}
+.pill[aria-pressed=true],.action{background:var(--accent);color:var(--base);border-color:transparent}
+.quiet:hover:not(:disabled),.pill:hover:not([aria-pressed=true]){border-color:var(--accent)}
+.layout{display:grid;grid-template-columns:minmax(235px,.72fr) minmax(350px,1fr);gap:clamp(22px,6vw,76px);align-items:start}
+.copy{padding-top:16px}
+.kind{color:var(--accent);font-weight:720;font-size:.81rem;letter-spacing:.11em;text-transform:uppercase;margin:0 0 8px}
+h1{font-size:clamp(2.7rem,6.6vw,5.25rem);line-height:.96;letter-spacing:-.065em;margin:0;max-width:7ch}
+.intro{color:var(--muted);max-width:35ch;margin:17px 0 20px}
+.levels button{min-width:42px}
+.rules{border-top:1px solid var(--line);margin:18px 0;padding-top:13px;font-size:.9rem}
+summary{cursor:pointer;font-weight:680}
+.rules p,.lab p{color:var(--muted);margin:8px 0}
+.lab{font-size:.86rem}
+.lab .quiet{font-size:.8rem;margin:6px 6px 0 0}
+.lab select{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:5px;margin-left:4px}
+.panel{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:clamp(11px,3vw,25px);box-shadow:0 18px 40px #0005}
+.hud{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.hud p{margin:0}
+.hud strong{font-size:1.13rem}
+.hud small{color:var(--muted);display:block}
+.moves{text-align:right;white-space:nowrap}
+.goals{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.count{display:inline-flex;align-items:center;gap:4px;font-size:.82rem;white-space:nowrap;border:1px solid var(--line);border-radius:7px;padding:2px 6px}
+.count.done{color:var(--accent)}
+.board{display:grid;gap:clamp(3px,.85vw,7px);grid-template-columns:repeat(var(--side),minmax(0,1fr));position:relative}
+.tile{position:relative;display:grid;place-items:center;min-width:0;aspect-ratio:1;border:1px solid var(--line);border-radius:clamp(5px,1.3vw,12px);padding:0;background:var(--tile);overflow:hidden;touch-action:manipulation}
+.tile:focus-visible,.arrow:focus-visible{outline-offset:-3px;z-index:1}
+.tile:hover:not(:disabled),.tile.hint{background:var(--glow);border-color:var(--accent)}
+.tile.hint{outline:2px dashed var(--accent);outline-offset:-4px}
+.tile.fixed{cursor:default}
+.tile.fixed:disabled{opacity:1}
+.pipe{position:absolute;background:#739385;inset:auto;border-radius:4px}
+.pipe.n,.pipe.s{left:43%;width:14%;height:51%}
+.pipe.e,.pipe.w{top:43%;height:14%;width:51%}
+.pipe.n{top:0}.pipe.s{bottom:0}.pipe.e{right:0}.pipe.w{left:0}
+.hub{position:absolute;width:18%;height:18%;border-radius:50%;background:#739385}
+.wet .pipe,.wet .hub{background:#a2e8fc;box-shadow:0 0 9px #79ddfa99}
+.pair{position:absolute;top:3%;right:5%;font-weight:800;font-size:clamp(.65rem,2.4vw,.95rem);color:#ffd27f;line-height:1.2}
+.bud,.spring{z-index:1;display:grid;place-items:center;width:47%;height:47%;border-radius:45%;background:#1b352d;color:#c1ddbc;font-size:clamp(.9rem,4vw,1.75rem);line-height:1;box-shadow:0 0 0 1px #52765e}
+.spring{color:#98e9ff;background:#244655}
+.wet .bud{background:#416537;color:#ddff9e;box-shadow:0 0 13px #d6ff9b80}
+.legend,.status{font-size:.85rem;color:var(--muted)}
+.legend{margin:7px 0 0}
+.status{min-height:2.6em;margin:11px 0 5px}
+.market-board{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(2px,.55vw,5px);align-items:stretch}
+.arrow{min-width:0;aspect-ratio:1;border-radius:8px;border:1px solid var(--line);background:#563d58;font-size:clamp(.78rem,2.8vw,1.2rem);padding:0;touch-action:manipulation}
+.arrow:hover:not(:disabled),.arrow.hint{color:#2e1e32;background:var(--accent)}
+.fruit{aspect-ratio:1;display:grid;place-items:center;border:1px solid #fff2;border-radius:clamp(5px,1.3vw,10px);font-size:clamp(1rem,4.7vw,2.05rem);line-height:1;box-shadow:inset 0 -3px 0 #0002}
+.fruit.p{background:#754358}.fruit.l{background:#5c503a}.fruit.b{background:#414d73}.fruit.g{background:#425b44}.fruit.o{background:#825535}
+.fruit.changed{animation:pop .25s ease-out}
+@keyframes pop{from{transform:scale(.75);opacity:.55}to{transform:scale(1);opacity:1}}
+[hidden]{display:none!important}
+@media(max-width:700px){.wrap{padding-top:16px;width:min(520px,100% - 20px)}header{margin-bottom:13px}.layout{grid-template-columns:1fr;gap:14px}.copy{display:contents}h1{font-size:2.9rem;max-width:none}.intro{margin:9px 0 0}.panel{grid-row:3}.rules{margin:0}.lab{padding-bottom:10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style>
+</head>
+<body data-game="bloom">
+<main class="wrap">
+  <header>
+    <div class="brand"><i aria-hidden="true">✦</i> Play Lab</div>
+    <nav aria-label="Choose a prototype">
+      <button class="pill" data-game="bloom" aria-pressed="true">Bloom Circuit</button>
+      <button class="pill" data-game="market" aria-pressed="false">Moon Market</button>
+    </nav>
+  </header>
+  <div class="layout">
+    <section class="copy" aria-labelledby="title">
+      <div>
+        <p id="kind" class="kind"></p>
+        <h1 id="title"></h1>
+        <p id="intro" class="intro"></p>
+      </div>
+      <nav class="levels" id="levels" aria-label="Choose a level"></nav>
+      <details class="rules"><summary>How to play</summary><p id="rules"></p></details>
+      <details class="lab">
+        <summary>Playtest tools</summary>
+        <p>Compare a run with hints to a run with hints hidden. Session data stays in this tab until you export it.</p>
+        <label for="variant">Hints</label>
+        <select id="variant"><option value="guided">Available</option><option value="plain">Hidden</option></select>
+        <div><button class="quiet" id="export" type="button">Export playtest JSON</button></div>
+      </details>
+    </section>
+    <section class="panel" aria-label="Game">
+      <div class="hud">
+        <div><small id="levelLabel"></small><div class="goals" id="goals"></div></div>
+        <p class="moves"><strong id="moves"></strong><small>moves left</small></p>
+      </div>
+      <div id="board"></div>
+      <p class="legend" id="legend"></p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="controls">
+        <button class="quiet" id="restart">Restart</button>
+        <button class="quiet" id="undo">Undo</button>
+        <button class="quiet" id="hint">Hint</button>
+        <button class="action" id="next" hidden>Next level</button>
+      </div>
+    </section>
+  </div>
+</main>
+<script>
+"use strict";
+const BLOOM = [
+  {name:"First water", side:4, moves:8, paths:[[4,5,6,10,11]], flowers:[11], pairs:[], twists:{5:1,6:3,10:2}},
+  {name:"Twin roots", side:5, moves:13, paths:[[10,11,6,7,8,13,14],[7,12,17,18,19]], flowers:[14,19], pairs:[[6,13]], twists:{11:3,6:2,13:2,7:3,8:3,12:1,17:3,18:3}},
+  {name:"The branching garden", side:5, moves:19, paths:[[20,21,16,11,12,7,2,3,4],[12,13,18,19],[16,17,22,23,24]], flowers:[4,19,24], pairs:[[21,18],[11,23]], twists:{21:2,18:2,11:1,23:1,16:3,12:3,7:3,2:2,3:1,13:2,17:3,22:3}}
+];
+const FRUIT = {
+  p:{icon:"🍑", label:"Peach"}, l:{icon:"🍋", label:"Lemon"},
+  b:{icon:"🫐", label:"Blueberry"}, g:{icon:"🍐", label:"Pear"}, o:{icon:"🍊", label:"Orange"}
+};
+const MARKET = [
+  {name:"The first crate", moves:7, seed:722, order:{p:6}, rows:["pgplp","lblbg","gbgpl","plgbl","bgblp"]},
+  {name:"Two regulars", moves:8, seed:836, order:{l:6,b:6}, rows:["gllpb","plbgl","bgbbl","lgplg","bplgb"]},
+  {name:"Closing time", moves:8, seed:949, order:{g:6,p:6,b:6}, rows:["gpgbp","bpbll","lbbgp","pgglp","lgpgb"]}
+];
+const DELTAS = [[0,-1],[1,0],[0,1],[-1,0]];
+const DIRECTIONS = ["north","east","south","west"];
+const SIDE = 5;
+const MARKET_KEYS = ["p","l","b","g"];
+const MAX_EVENTS = 3000;
+
+function neighbor(index, side, direction) {
+  const [dx,dy] = DELTAS[direction];
+  const x = index % side + dx;
+  const y = Math.floor(index / side) + dy;
+  return x < 0 || y < 0 || x >= side || y >= side ? -1 : y * side + x;
+}
+
+function connection(from,to,side) {
+  return DELTAS.findIndex((_,direction) => neighbor(from,side,direction) === to);
+}
+
+function rotate(mask) {
+  return ((mask << 1) & 15) | (mask >> 3);
+}
+
+function garden(level) {
+  const solution = Array(level.side ** 2).fill(0);
+  for (const path of level.paths) {
+    for (let step = 1; step < path.length; step++) {
+      const from = path[step-1], to = path[step];
+      const direction = connection(from,to,level.side);
+      if (direction < 0) throw new Error("Broken route");
+      solution[from] |= 1 << direction;
+      solution[to] |= 1 << ((direction + 2) % 4);
+    }
+  }
+  const source = level.paths[0][0];
+  const solvedTiles = solution.slice();
+  const pieces = solution.map((mask,index) => {
+    if (!mask) return [0,5,3,10,6,0,9][index % 7];
+    for (let turn = 0; turn < (level.twists[index] || 0); turn++) mask = rotate(mask);
+    return mask;
+  });
+  return {pieces, solvedTiles, source, flowers:level.flowers, pairs:level.pairs, side:level.side};
+}
+
+function watered(pieces, source, side) {
+  const visited = new Set([source]);
+  const queue = [source];
+  for (const index of queue) {
+    for (let direction = 0; direction < 4; direction++) {
+      const adjacent = neighbor(index,side,direction);
+      if (!(pieces[index] & (1 << direction)) || adjacent < 0 || visited.has(adjacent)) continue;
+      if (!(pieces[adjacent] & (1 << ((direction+2) % 4)))) continue;
+      visited.add(adjacent);
+      queue.push(adjacent);
+    }
+  }
+  return visited;
+}
+
+function turnGarden(pieces,index,pairs) {
+  const linked = pairs.find(group => group.includes(index)) || [index];
+  return pieces.map((mask,slot) => linked.includes(slot) ? rotate(mask) : mask);
+}
+
+function shift(board, axis, line, direction) {
+  const next = board.slice();
+  for (let position = 0; position < SIDE; position++) {
+    const target = (position + direction + SIDE) % SIDE;
+    const from = axis === "row" ? line * SIDE + position : position * SIDE + line;
+    const to = axis === "row" ? line * SIDE + target : target * SIDE + line;
+    next[to] = board[from];
+  }
+  return next;
+}
+
+function matches(board) {
+  const found = new Set();
+  for (const step of [1,SIDE]) {
+    for (let index = 0; index < board.length; index++) {
+      const coordinate = step === 1 ? index % SIDE : Math.floor(index/SIDE);
+      if (coordinate > SIDE-3 || !board[index]) continue;
+      if (board[index] === board[index+step] && board[index] === board[index+2*step]) {
+        found.add(index); found.add(index+step); found.add(index+2*step);
+      }
+    }
+  }
+  return found;
+}
+
+function randomSeed(seed) {
+  return (Math.imul(seed,1664525) + 1013904223) >>> 0;
+}
+
+function marketTurn(board,seed,axis,line,direction) {
+  board = shift(board,axis,line,direction);
+  const matched = matches(board);
+  const gains = {};
+  for (const index of matched) {
+    gains[board[index]] = (gains[board[index]] || 0) + 1;
+    board[index] = null;
+  }
+  for (const index of matched) {
+    seed = randomSeed(seed);
+    const first = (seed >>> 16) % MARKET_KEYS.length;
+    for (let trial = 0; trial < MARKET_KEYS.length; trial++) {
+      const type = MARKET_KEYS[(first+trial) % MARKET_KEYS.length];
+      board[index] = type;
+      if (!matches(board).has(index)) break;
+    }
+    if (matches(board).has(index)) board[index] = "o";
+  }
+  return {board,seed,gains,matched};
+}
+
+function orderLeft(order,collected) {
+  return Object.entries(order).reduce((sum,[type,count]) => sum + Math.max(0,count-(collected[type] || 0)),0);
+}
+
+function marketHint(board,seed,order,collected) {
+  let best = null;
+  let bestScore = -1;
+  for (const axis of ["row","column"]) {
+    for (let line = 0; line < SIDE; line++) {
+      for (const direction of [-1,1]) {
+        const next = marketTurn(board,seed,axis,line,direction);
+        const useful = Object.entries(next.gains).reduce((sum,[type,count]) =>
+          sum + Math.min(count,Math.max(0,(order[type] || 0)-(collected[type] || 0))),0);
+        const score = useful * 20 + next.matched.size;
+        if (score > bestScore) { bestScore = score; best = {axis,line,direction}; }
+      }
+    }
+  }
+  return bestScore > 0 ? best : null;
+}
+
+const COPY = {
+  bloom:{title:"Bloom Circuit", kind:"Routing puzzle",
+    intro:"Turn garden channels to bring water from the spring to every flower. Some tiles turn together.",
+    rules:"Tap a channel to turn it clockwise. Water crosses only between matching ends. Tiles with the same letter turn together for one move.",
+    legend:"≈ Spring · ✿ Flower · A/B Linked channels"},
+  market:{title:"Moon Market", kind:"Order puzzle",
+    intro:"Shift whole rows and columns to line up fruit and fill the market’s orders.",
+    rules:"Use the arrows to shift one row or column. Fruit wraps around the edge. A line of three or more is collected and replaced. Every shift uses one move.",
+    legend:"↔ Shift a row · ↕ Shift a column · Fruit wraps at the edges"}
+};
+const byId = id => document.getElementById(id);
+let game = new URLSearchParams(location.search).get("game") === "market" ? "market" : "bloom";
+let levelIndex = 0;
+let variant = "guided";
+let state, runStart;
+let history = [];
+let hint = null;
+let changed = new Set();
+let events = [];
+let attempt = 0;
+let firstProgress = false;
+let ended = false;
+let message = "";
+
+function event(type, details = {}) {
+  if (events.length >= MAX_EVENTS) return;
+  events.push({type,game,level:levelIndex+1,variant,attempt,seconds:Math.round((performance.now()-runStart)/100)/10,...details});
+}
+
+function currentLevel() { return (game === "bloom" ? BLOOM : MARKET)[levelIndex]; }
+
+function start(reason) {
+  if (state && !ended) event("attempt_left",{reason,movesLeft:state.moves});
+  const level = currentLevel();
+  state = game === "bloom"
+    ? {...garden(level),moves:level.moves}
+    : {pieces:level.rows.join("").split(""),seed:level.seed,collected:{},moves:level.moves};
+  attempt++;
+  runStart = performance.now();
+  firstProgress = false;
+  ended = false;
+  history = [];
+  changed = new Set();
+  hint = null;
+  message = game === "bloom" ? "Tap a channel to rotate it." : "Choose an arrow to shift a row or column.";
+  event("attempt_started",{reason});
+  render();
+}
+
+function button(text,label,className,key) {
+  const target = document.createElement("button");
+  target.type = "button";
+  target.textContent = text;
+  target.className = className;
+  target.setAttribute("aria-label",label);
+  if (key !== undefined) target.dataset.key = key;
+  return target;
+}
+
+function marker(className,text = "") {
+  const span = document.createElement("span");
+  span.className = className;
+  span.textContent = text;
+  span.setAttribute("aria-hidden","true");
+  return span;
+}
+
+function goalCount(text,label,done) {
+  const span = document.createElement("span");
+  span.className = "count" + (done ? " done" : "");
+  span.textContent = text;
+  span.setAttribute("aria-label",label);
+  return span;
+}
+
+function activeWater() { return watered(state.pieces,state.source,state.side); }
+function flowerCount(wet) { return state.flowers.filter(index => wet.has(index)).length; }
+function stopped() { return ended || state.moves <= 0; }
+
+function renderGarden(board, goals) {
+  const wet = activeWater();
+  board.className = "board";
+  board.style.setProperty("--side",state.side);
+  const open = flowerCount(wet);
+  goals.append(goalCount("✿ " + open + "/" + state.flowers.length,open + " flowers watered of " + state.flowers.length,open === state.flowers.length));
+  state.pieces.forEach((mask,index) => {
+    const spring = state.source === index;
+    const bud = state.flowers.includes(index);
+    const pair = state.pairs.findIndex(group => group.includes(index));
+    const coordinates = "Row " + (Math.floor(index/state.side)+1) + ", column " + (index%state.side+1);
+    if (!mask) {
+      const blank = document.createElement("div");
+      blank.className = "tile";
+      blank.setAttribute("aria-hidden","true");
+      board.append(blank);
+      return;
+    }
+    const directions = DIRECTIONS.filter((_,direction) => mask & (1 << direction));
+    const tile = button("",coordinates + ": " + (spring ? "spring, " : bud ? "flower, " : "channel, ") +
+      directions.join(" and ") + (wet.has(index) ? ", watered" : "") + (pair >= 0 ? ", linked " + "AB"[pair] : ""),
+      "tile" + (wet.has(index) ? " wet" : "") + (spring || bud ? " fixed" : "") + (hint === index ? " hint" : ""),"tile-" + index);
+    tile.disabled = spring || bud || stopped();
+    tile.append(marker("hub"));
+    for (let d = 0; d < 4; d++) if (mask & (1 << d)) tile.append(marker("pipe " + "nesw"[d]));
+    if (spring || bud) tile.append(marker(spring ? "spring" : "bud",spring ? "≈" : wet.has(index) ? "✿" : "✧"));
+    if (pair >= 0) tile.append(marker("pair","AB"[pair]));
+    tile.addEventListener("click",() => playGarden(index));
+    board.append(tile);
+  });
+}
+
+function renderMarket(board,goals) {
+  const order = currentLevel().order;
+  board.className = "market-board";
+  for (const [type,target] of Object.entries(order)) {
+    const count = Math.min(target,state.collected[type] || 0);
+    goals.append(goalCount(FRUIT[type].icon + " " + count + "/" + target,FRUIT[type].label + " " + count + " of " + target,count >= target));
+  }
+  for (let y = -1; y <= SIDE; y++) {
+    for (let x = -1; x <= SIDE; x++) {
+      if ((x === -1 || x === SIDE) && (y === -1 || y === SIDE)) {
+        board.append(document.createElement("span"));
+      } else if (x === -1 || x === SIDE) {
+        addArrow(board,"row",y,x === -1 ? -1 : 1);
+      } else if (y === -1 || y === SIDE) {
+        addArrow(board,"column",x,y === -1 ? -1 : 1);
+      } else {
+        const index = y*SIDE+x;
+        const type = state.pieces[index];
+        const fruit = document.createElement("span");
+        fruit.className = "fruit " + type + (changed.has(index) ? " changed" : "");
+        fruit.textContent = FRUIT[type].icon;
+        fruit.setAttribute("role","img");
+        fruit.setAttribute("aria-label",FRUIT[type].label);
+        board.append(fruit);
+      }
+    }
+  }
+}
+
+function addArrow(board,axis,line,direction) {
+  const horizontal = axis === "row";
+  const symbol = horizontal ? (direction < 0 ? "←" : "→") : (direction < 0 ? "↑" : "↓");
+  const name = horizontal ? (direction < 0 ? "left" : "right") : (direction < 0 ? "up" : "down");
+  const highlighted = hint && hint.axis === axis && hint.line === line && hint.direction === direction;
+  const arrow = button(symbol,"Shift " + axis + " " + (line+1) + " " + name,
+    "arrow" + (highlighted ? " hint" : ""),[axis,line,direction].join("-"));
+  arrow.disabled = stopped();
+  arrow.addEventListener("click",() => playMarket(axis,line,direction));
+  board.append(arrow);
+}
+
+function render() {
+  const focused = document.activeElement?.dataset.key;
+  const copy = COPY[game];
+  document.body.dataset.game = game;
+  for (const key of ["title","kind","intro","rules","legend"]) byId(key).textContent = copy[key];
+  for (const tab of document.querySelectorAll("nav button[data-game]")) {
+    tab.setAttribute("aria-pressed",String(tab.dataset.game === game));
+  }
+  const levels = byId("levels");
+  if (levels.childElementCount === 0) {
+    for (let index = 0; index < 3; index++) {
+      const target = button(String(index+1),"Level " + (index+1),"pill");
+      target.addEventListener("click",() => navigate(game,index,"level"));
+      levels.append(target);
+    }
+  }
+  [...levels.children].forEach((target,index) => target.setAttribute("aria-pressed",String(index === levelIndex)));
+  byId("levelLabel").textContent = "Level " + (levelIndex+1) + " · " + currentLevel().name;
+  byId("moves").textContent = state.moves;
+  const board = byId("board"), goals = byId("goals");
+  board.replaceChildren();
+  goals.replaceChildren();
+  if (game === "bloom") renderGarden(board,goals);
+  else renderMarket(board,goals);
+  const status = byId("status");
+  if (status.textContent !== message) status.textContent = message;
+  byId("hint").hidden = variant === "plain";
+  byId("hint").disabled = stopped();
+  byId("undo").disabled = history.length === 0 || ended;
+  byId("next").hidden = !(ended && levelIndex < 2 && state.won);
+  if (focused) {
+    const replacement = [...board.querySelectorAll("button[data-key]")].find(node => node.dataset.key === focused && !node.disabled);
+    (replacement || (state.won && !byId("next").hidden ? byId("next") : byId("restart"))).focus({preventScroll:true});
+  }
+}
+
+function navigate(nextGame,index,reason) {
+  if (nextGame === game && index === levelIndex) return;
+  if (state && !ended) event("attempt_left",{reason,movesLeft:state.moves});
+  state = null;
+  game = nextGame;
+  levelIndex = index;
+  try {
+    const url = new URL(location.href);
+    url.searchParams.set("game",game);
+    window.history.replaceState(null,"",url);
+  } catch { /* Local file URLs can restrict history changes. */ }
+  start(reason);
+}
+
+function finishMove(progress,won,detail) {
+  if (progress && !firstProgress) {
+    firstProgress = true;
+    event("first_progress",{movesLeft:state.moves});
+  }
+  event("move",detail);
+  if (won || !state.moves) {
+    state.won = won;
+    ended = true;
+    message = won
+      ? (game === "bloom" ? "Every flower is watered!" : "Order complete!")
+      : "Out of moves. Restart to try a different route.";
+    event("attempt_finished",{outcome:won ? "won" : "lost",movesLeft:state.moves});
+  }
+  render();
+}
+
+function playGarden(index) {
+  if (stopped()) return;
+  const before = flowerCount(activeWater());
+  history.push(state);
+  hint = null;
+  state = {...state,pieces:turnGarden(state.pieces,index,state.pairs),moves:state.moves-1};
+  const after = flowerCount(activeWater());
+  message = after > before ? "Water reached a flower." : after < before ? "A flower lost its water connection." : "Channel turned.";
+  finishMove(after > before,after === state.flowers.length,{tile:index,flowersWatered:after,movesLeft:state.moves});
+}
+
+function playMarket(axis,line,direction) {
+  if (stopped()) return;
+  const order = currentLevel().order;
+  const before = orderLeft(order,state.collected);
+  history.push(state);
+  hint = null;
+  const turn = marketTurn(state.pieces,state.seed,axis,line,direction);
+  const collected = {...state.collected};
+  for (const [type,count] of Object.entries(turn.gains)) collected[type] = (collected[type] || 0) + count;
+  state = {...state,pieces:turn.board,seed:turn.seed,collected,moves:state.moves-1};
+  changed = turn.matched;
+  const after = orderLeft(order,collected);
+  message = before > after ? "Order updated." : turn.matched.size ? "Match collected. Keep looking for fruit on the order." : "No match. Try another row or column.";
+  finishMove(after < before,after === 0,{axis,line,direction,matched:turn.matched.size,orderRemaining:after,movesLeft:state.moves});
+}
+
+for (const tab of document.querySelectorAll("nav button[data-game]")) {
+  tab.addEventListener("click",() => navigate(tab.dataset.game,0,"prototype"));
+}
+byId("restart").addEventListener("click",() => start("restart"));
+byId("next").addEventListener("click",() => navigate(game,levelIndex+1,"next"));
+byId("undo").addEventListener("click",() => {
+  if (stopped() || !history.length) return;
+  state = history.pop();
+  hint = null;
+  changed = new Set();
+  message = "Last move undone.";
+  event("undo",{movesLeft:state.moves});
+  render();
+});
+byId("hint").addEventListener("click",() => {
+  if (stopped() || variant !== "guided") return;
+  if (game === "bloom") {
+    hint = state.solvedTiles.findIndex((mask,index) => mask && mask !== state.pieces[index]);
+    message = hint >= 0 ? "Turn the highlighted channel." : "Check the path from the spring.";
+  } else {
+    hint = marketHint(state.pieces,state.seed,currentLevel().order,state.collected);
+    message = hint ? "Try the highlighted shift." : "Set up a match by moving two pieces into line.";
+  }
+  event("hint",{highlighted:typeof hint === "number" ? hint >= 0 : Boolean(hint)});
+  render();
+});
+byId("variant").addEventListener("change",input => {
+  if (!ended) event("attempt_left",{reason:"hint_variant",movesLeft:state.moves});
+  state = null;
+  variant = input.target.value;
+  start("hint_variant");
+});
+byId("export").addEventListener("click",() => {
+  const data = {schema:1,eventLimit:MAX_EVENTS,events};
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  const download = document.createElement("a");
+  download.href = url;
+  download.download = "play-lab-session.json";
+  download.click();
+  setTimeout(() => URL.revokeObjectURL(url),500);
+});
+start("opened");
+</script>
+</body>
+</html>
