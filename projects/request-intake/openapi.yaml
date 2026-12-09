@@ -1,0 +1,65 @@
+openapi: 3.1.0
+info:
+  title: Request Intake API
+  version: 1.0.0
+servers:
+  - url: http://127.0.0.1:8789
+paths:
+  /api/requests:
+    post:
+      summary: Receive a webhook delivery
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [id, text]
+              properties:
+                id: { type: string, pattern: '^[a-zA-Z0-9_-]{1,80}$' }
+                text: { type: string, minLength: 1, maxLength: 12000 }
+      responses:
+        '201': { description: Created }
+        '200': { description: Repeated delivery, current record returned }
+        '400': { description: Invalid JSON object or fields }
+        '409': { description: Delivery ID already belongs to different content }
+        '413': { description: Body exceeds limit }
+        '415': { description: Expected application/json }
+  /api/requests/{id}:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    get:
+      summary: Read the current request
+      responses:
+        '200': { description: Current record }
+        '404': { description: Request not found }
+  /api/requests/{id}/approve:
+    parameters:
+      - { name: id, in: path, required: true, schema: { type: string } }
+    post:
+      summary: Confirm corrected fields for a request awaiting review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [requestId, supplier, amount, currency]
+              properties:
+                requestId: { type: string, pattern: '^PR-[0-9]{4}$' }
+                supplier: { type: string, minLength: 1, maxLength: 120 }
+                amount: { type: number, exclusiveMinimum: 0, maximum: 999999999 }
+                currency: { enum: [USD, EUR, RUB] }
+      responses:
+        '200': { description: Approved or identical approval retried }
+        '400': { description: Invalid JSON object }
+        '404': { description: Request not found }
+        '409': { description: Request already approved with other values or by rules }
+        '413': { description: Body exceeds limit }
+        '415': { description: Expected application/json }
+        '422': { description: Corrected fields fail validation }
+  /api/metrics:
+    get:
+      summary: Read processing and review metrics
+      responses:
+        '200': { description: Received count, review queue, approval counts and mean review seconds }

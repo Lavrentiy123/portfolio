@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<definitions xmlns="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="IntakeDefinitions" targetNamespace="urn:portfolio:request-intake">
+  <process id="RequestIntake" name="Request intake and review" isExecutable="false">
+    <startEvent id="Received" name="Delivery received"/>
+    <serviceTask id="Validate" name="Extract and validate fields"/>
+    <exclusiveGateway id="Complete" name="Fields valid?" default="ToReview"/>
+    <userTask id="Review" name="Correct and confirm fields"/>
+    <serviceTask id="Record" name="Record the verified request"/>
+    <endEvent id="Verified" name="Request approved"/>
+    <sequenceFlow id="FromStart" sourceRef="Received" targetRef="Validate"/>
+    <sequenceFlow id="AfterValidation" sourceRef="Validate" targetRef="Complete"/>
+    <sequenceFlow id="ToRecord" name="Yes" sourceRef="Complete" targetRef="Record">
+      <conditionExpression xsi:type="tFormalExpression">validation passed</conditionExpression>
+    </sequenceFlow>
+    <sequenceFlow id="ToReview" name="No" sourceRef="Complete" targetRef="Review"/>
+    <sequenceFlow id="Reviewed" sourceRef="Review" targetRef="Record"/>
+    <sequenceFlow id="Recorded" sourceRef="Record" targetRef="Verified"/>
+  </process>
+  <bpmndi:BPMNDiagram id="IntakeDiagram">
+    <bpmndi:BPMNPlane id="IntakePlane" bpmnElement="RequestIntake">
+      <bpmndi:BPMNShape id="Received_di" bpmnElement="Received"><dc:Bounds x="100" y="142" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Validate_di" bpmnElement="Validate"><dc:Bounds x="195" y="120" width="135" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Complete_di" bpmnElement="Complete" isMarkerVisible="true"><dc:Bounds x="389" y="135" width="50" height="50"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Review_di" bpmnElement="Review"><dc:Bounds x="351" y="245" width="126" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Record_di" bpmnElement="Record"><dc:Bounds x="515" y="120" width="130" height="80"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNShape id="Verified_di" bpmnElement="Verified"><dc:Bounds x="706" y="142" width="36" height="36"/></bpmndi:BPMNShape>
+      <bpmndi:BPMNEdge id="FromStart_di" bpmnElement="FromStart"><di:waypoint x="136" y="160"/><di:waypoint x="195" y="160"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="AfterValidation_di" bpmnElement="AfterValidation"><di:waypoint x="330" y="160"/><di:waypoint x="389" y="160"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ToRecord_di" bpmnElement="ToRecord"><di:waypoint x="439" y="160"/><di:waypoint x="515" y="160"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="ToReview_di" bpmnElement="ToReview"><di:waypoint x="414" y="185"/><di:waypoint x="414" y="245"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Reviewed_di" bpmnElement="Reviewed"><di:waypoint x="477" y="285"/><di:waypoint x="580" y="285"/><di:waypoint x="580" y="200"/></bpmndi:BPMNEdge>
+      <bpmndi:BPMNEdge id="Recorded_di" bpmnElement="Recorded"><di:waypoint x="645" y="160"/><di:waypoint x="706" y="160"/></bpmndi:BPMNEdge>
+    </bpmndi:BPMNPlane>
+  </bpmndi:BPMNDiagram>
+</definitions>
