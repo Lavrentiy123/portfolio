@@ -1,3 +1,48 @@
 <!doctype html>
-<title>Request Intake</title>
-<p>Request Intake demo is being published.</p>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request Intake · Portfolio Demo</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="core.js"></script>
+  <script defer src="ui.js"></script>
+</head>
+<body>
+  <header><span>OPERATIONS / PROCUREMENT</span><a href="case.html">Product case study</a></header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">INTERACTIVE PROTOTYPE</p>
+      <h1>Request intake<br>and review</h1>
+      <p>Turn a supplier request into a verified record. Missing or ambiguous fields go to a reviewer.</p>
+    </div>
+    <div class="workspace">
+      <section>
+        <h2>Incoming request</h2>
+        <div class="examples"><button id="sample" type="button" class="secondary">Load clean example</button>
+        <button id="exception" type="button" class="secondary">Load exception</button></div>
+        <form id="submit">
+          <label for="document">Request text</label>
+          <textarea id="document" required maxlength="12000" rows="8"></textarea>
+          <button type="submit">Process request <span aria-hidden="true">→</span></button>
+        </form>
+      </section>
+      <section aria-labelledby="outcome-title">
+        <h2 id="outcome-title">Review result</h2>
+        <p id="status" role="status">Process a request to see the extracted fields.</p>
+        <form id="review" hidden>
+          <ul id="issues"></ul>
+          <div id="fields" class="fields"></div>
+          <button id="approve" type="submit">Confirm reviewed fields</button>
+        </form>
+      </section>
+    </div>
+    <section class="history">
+      <h2>Processed requests</h2>
+      <p id="summary">No requests processed in this session.</p>
+      <ul id="history"></ul>
+    </section>
+  </main>
+  <footer>Uses fictional examples. The browser demo stores records in the current tab.</footer>
+</body>
+</html>

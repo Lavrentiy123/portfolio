@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Request Intake · Product Case</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header><span>LAVRENTIY YAMPUROV / PRODUCT CASE</span><a href="index.html">Try the demo</a></header>
+  <main>
+    <div class="intro">
+      <p class="eyebrow">B2B WORKFLOW PROTOTYPE</p>
+      <h1>Review the exceptions</h1>
+      <p>Procurement staff receive routine requests in free text. The prototype flags problems before they become approved records.</p>
+    </div>
+    <div class="workspace">
+      <section>
+        <h2>Product decision</h2>
+        <p>Start with one request type and four fields. A reviewer needs to see the issue, correct it and confirm the record without returning to a separate tool.</p>
+        <p>The first version uses labeled text and explicit rules. A model would be worth testing if real requests regularly arrive without labels. Compare its accuracy and review rate against the rules baseline using the same sample.</p>
+        <a href="index.html">Try a clean request and an exception →</a>
+      </section>
+      <section>
+        <h2>Prototype evidence</h2>
+        <p>32 synthetic requests covered clean data, missing amounts, duplicate supplier labels and unsupported currencies. All 32 were routed as expected. Twenty-four were sent to review because the dataset deliberately emphasizes exceptions.</p>
+        <p>A separate local API persists request status in SQLite and handles repeated webhook deliveries. The browser demo runs independently in the current tab.</p>
+        <a href="https://github.com/Lavrentiy123/portfolio/tree/main/projects/request-intake">API and evaluation source</a>
+      </section>
+    </div>
+    <section class="history">
+      <h2>What would justify a pilot?</h2>
+      <p>Observe how procurement staff handle requests today. Compare time to a verified record and errors reaching the register. Use a labeled sample to check routing, and review false approvals with a domain expert before rolling out automatic approval.</p>
+    </section>
+  </main>
+  <footer>Portfolio prototype · fictional data and synthetic evaluation</footer>
+</body>
+</html>

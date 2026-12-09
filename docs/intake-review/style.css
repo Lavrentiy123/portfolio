@@ -1,0 +1,31 @@
+:root { color-scheme: light; font-family: system-ui, sans-serif; color: #172a26; background: #f2f4ee; }
+* { box-sizing: border-box; }
+body { margin: 0; }
+header, footer, main { width: min(1120px, calc(100% - 40px)); margin: auto; }
+header { display: flex; justify-content: space-between; gap: 12px; align-items: center; padding: 23px 0; border-bottom: 1px solid #bec9bb; font-size: .79rem; letter-spacing: .06em; }
+a { color: #145844; }
+.intro { padding: clamp(32px, 6vw, 78px) 0 34px; }
+.eyebrow { font-size: .78rem; letter-spacing: .16em; font-weight: 700; color: #33604c; }
+h1 { font-family: Georgia, serif; font-weight: 400; font-size: clamp(3rem, 8vw, 6.1rem); line-height: .96; letter-spacing: -.055em; margin: 14px 0 23px; }
+.intro p:last-child { max-width: 550px; font-size: 1.15rem; }
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; }
+section { background: #fff; padding: clamp(16px, 3vw, 28px); border: 1px solid #cbd4c8; border-radius: 12px; }
+h2 { font-size: 1.24rem; margin: 0 0 16px; }
+.examples { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
+label { display: block; font-size: .84rem; font-weight: 650; margin-bottom: 6px; }
+textarea, input { width: 100%; padding: 11px; border: 1px solid #819589; border-radius: 6px; color: #172a26; background: #fbfcfa; font: inherit; }
+textarea { resize: vertical; font-family: ui-monospace, monospace; font-size: .92rem; }
+button { font: inherit; font-size: .88rem; font-weight: 650; border: 1px solid #155641; border-radius: 6px; padding: 10px 14px; cursor: pointer; color: white; background: #155641; }
+button:hover { background: #0c4030; }
+button.secondary { background: #eef4ed; color: #184a3b; border-color: #b6c8bc; }
+button:focus-visible, a:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #128e6a; outline-offset: 3px; }
+form > button { margin-top: 12px; }
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+#status { padding: 11px 13px; border-radius: 6px; background: #edf2eb; }
+#status[data-state=review] { background: #fff0d4; color: #673d0a; }
+#status[data-state=approved] { background: #dcefe1; }
+#issues:empty, #history:empty { display: none; }
+li { margin-block: 5px; overflow-wrap: anywhere; }
+.history { margin-top: 16px; }
+footer { margin-top: 19px; padding-bottom: 28px; color: #455951; font-size: .84rem; }
+@media (max-width: 680px) { .workspace { grid-template-columns: 1fr; } }
