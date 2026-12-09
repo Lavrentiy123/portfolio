@@ -6,6 +6,14 @@
 
 [Telegram](https://t.me/Lavr02) · [Email](mailto:ylv30072002@mail.ru) · [GitHub](https://github.com/Lavrentiy123) · [Открытый код](https://github.com/Lavrentiy123/project-code)
 
+[Продуктовое портфолио](docs/product-portfolio.md) · [Product portfolio in English](docs/product-portfolio-en.md) · [Попробовать Request Intake](https://lavrentiy123.github.io/portfolio/intake-review/)
+
+## Избранные кейсы
+
+- **[Стратегический помощник](docs/03-strategy-assistant.md)** — внутренний продукт. Перевёл методику выбора документов развития в пошаговый интерфейс с шестью маршрутами и объяснимыми результатами.
+- **[Конвейер стратегической аналитики](docs/02-strategy-pipeline.md)** — внутренний продукт. Собрал работу трёх ролей с передачей контекста, согласованием и версиями документов.
+- **[Request Intake](projects/request-intake/README.md)** — открытый прототип обработки заявок с ручной проверкой исключений, API, SQL и синтетической оценкой качества.
+
 [Проекты](#проекты) · [Компетенции](#компетенции) · [Документация](#документация)
 
 ## Проекты
